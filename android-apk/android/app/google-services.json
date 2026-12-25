@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "593537488942",
+    "project_id": "exemplary-bit-hb34d",
+    "storage_bucket": "exemplary-bit-hb34d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:593537488942:android:627620293668968527a7bf",
+        "android_client_info": {
+          "package_name": "com.pharmabill.pro"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "593537488942-rqucjh10qhbnq4egqcc6k1g6kskbe3ss.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByAJZRKQJS_3xY_yl3XZEqb2Qc2fkq8Do"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "593537488942-rqucjh10qhbnq4egqcc6k1g6kskbe3ss.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
