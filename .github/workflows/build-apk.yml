@@ -1,0 +1,72 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install web dependencies & build dist
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Install Capacitor & sync Android project
+        working-directory: android-apk
+        run: |
+          npm install --no-audit --no-fund
+          test -f android/app/google-services.json
+          if [ ! -d "android" ]; then
+            npx cap add android
+          else
+            npx cap sync android
+          fi
+
+      - name: Show debug signing SHA-1 (add this Android OAuth client in Google Cloud)
+        working-directory: android-apk/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew signingReport --no-daemon
+
+      - name: Build Debug APK
+        working-directory: android-apk/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare APK output
+        run: |
+          mkdir -p android-apk/output
+          cp android-apk/android/app/build/outputs/apk/debug/app-debug.apk android-apk/output/PharmaBill-Pro.apk
+          SHA1=$(keytool -printcert -jarfile android-apk/output/PharmaBill-Pro.apk | awk -F': ' '/SHA1:|SHA-1:/ {print $2; exit}')
+          echo "Debug APK SHA-1: $SHA1"
+          echo "### Google Sign-In setup" >> $GITHUB_STEP_SUMMARY
+          echo "Android package: com.pharmabill.pro" >> $GITHUB_STEP_SUMMARY
+          echo "APK signing SHA-1: \`$SHA1\`" >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PharmaBill-Pro-APK
+          path: android-apk/output/PharmaBill-Pro.apk
+          retention-days: 30
