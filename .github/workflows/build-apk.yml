@@ -32,6 +32,18 @@ jobs:
           npm run build
 
       - name: Install Capacitor & sync Android project
+        - name: Fix androidx.browser dependency conflict
+  run: |
+    GRADLE_FILE="android-apk/android/app/build.gradle"
+    if [ ! -f "$GRADLE_FILE" ]; then GRADLE_FILE="android/app/build.gradle"; fi
+    cat << 'EOF' >> "$GRADLE_FILE"
+
+    configurations.all {
+      resolutionStrategy {
+        force 'androidx.browser:browser:1.8.0'
+      }
+    }
+    EOF
         working-directory: android-apk
         run: |
           npm install --no-audit --no-fund
